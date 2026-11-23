@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sago Loco Kiosk ROI Calculator</title>
-<meta name="description" content="Estimate the monthly profit and payback period of a Sago Loco Pearl Shakes kiosk franchise using your own rent and sales numbers.">
+<meta name="description" content="Estimate the monthly profit, break-even point and payback period of a Sago Loco Pearl Shakes kiosk franchise using your own rent and sales numbers.">
 <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=2"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,94 +12,150 @@
 <style>
   :root {
     --bg: #F0EEE6; --surface: #FFFFFF; --surface-alt: #FBF3E4;
-    --navy: #161B33; --navy-soft: #565C82; --navy-faint: #7B80A3;
+    --navy: #161B33; --navy-soft: #565C82; --navy-faint: #6B7096;
     --red: #E31E24; --red-shadow: #A10F13; --orange: #F5901E;
-    --green: #1E8E4E; --border: #E7DFC9;
+    --green: #1E8E4E; --border: #E7DFC9; --grid: #E7DFC9;
     --shadow: 0 1px 2px rgba(22,27,51,0.05), 0 8px 22px rgba(22,27,51,0.07);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #0B0D1F; --surface: #161B33; --surface-alt: #1C2145;
       --navy: #F4EFE2; --navy-soft: #C2C6E6; --navy-faint: #9095BE;
-      --green: #4CC27E; --border: #2B315A;
+      --green: #4CC27E; --border: #2B315A; --grid: #2B315A;
       --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 30px rgba(0,0,0,0.35);
     }
   }
   :root[data-theme="dark"] {
     --bg: #0B0D1F; --surface: #161B33; --surface-alt: #1C2145;
     --navy: #F4EFE2; --navy-soft: #C2C6E6; --navy-faint: #9095BE;
-    --green: #4CC27E; --border: #2B315A;
+    --green: #4CC27E; --border: #2B315A; --grid: #2B315A;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--navy); font-family: Poppins, system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
-  h1 { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 8px; }
-  h1 span { color: var(--red); }
-  .lead { color: var(--navy-soft); margin: 0 0 22px; }
+  img { max-width: 100%; }
+  h1, h2, h3 { font-family: "Baloo 2", sans-serif; line-height: 1.15; }
+
+  /* header */
+  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .site-header .logo-link { display: flex; }
+  .site-header .logo-link img { height: 44px; width: auto; display: block; }
+  .pill-btn { color: #fff; background: var(--red); text-decoration: none; font-weight: 700; font-size: .85rem; padding: 9px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 var(--red-shadow); }
+
+  /* hero */
+  .hero { background: #161B33; color: #fff; overflow: hidden; }
+  .hero-in { max-width: 680px; margin: 0 auto; padding: 24px 16px 0; display: flex; align-items: flex-end; gap: 8px; }
+  .hero-text { flex: 1 1 60%; padding-bottom: 22px; }
+  .tag { display: inline-block; background: var(--orange); color: #161B33; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .hero h1 { font-size: 2rem; font-weight: 800; margin: 0 0 8px; color: #fff; }
+  .hero h1 span { color: var(--orange); }
+  .hero p { color: rgba(255,255,255,.92); margin: 0; }
+  .hero-mascot { flex: 0 0 36%; width: 36%; max-width: 230px; height: auto; display: block; }
+  .chips { background: #232A4D; }
+  .chips-in { max-width: 680px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; color: #fff; font-size: .82rem; font-weight: 600; }
+  .chips-in span::before { content: "✓ "; color: var(--orange); }
+
+  /* layout */
+  .wrap { max-width: 680px; margin: 0 auto; padding: 22px 16px 40px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; }
-  .card h2 { font-family: "Baloo 2", sans-serif; font-size: 1.25rem; margin: 0 0 4px; }
-  .card .sub { color: var(--navy-faint); font-size: .85rem; margin: 0 0 14px; }
-  .pkg { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-radius: 12px; padding: 12px 14px; font-weight: 600; }
-  .pkg b { color: var(--red); font-size: 1.15rem; }
+  .card h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .sub { color: var(--navy-faint); font-size: .85rem; margin: 0 0 14px; }
+  .step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font: 700 .85rem Poppins, sans-serif; margin-right: 8px; vertical-align: 2px; }
+
+  /* inputs */
+  .pkg { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 16px; }
+  .pkg b { color: var(--red); font-size: 1.15rem; white-space: nowrap; }
   .field { margin-bottom: 16px; }
-  .field label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  .field label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: .95rem; margin-bottom: 4px; }
   .field label output { color: var(--red); font-weight: 700; white-space: nowrap; }
-  .field .hint { color: var(--navy-faint); font-size: .8rem; margin-top: 2px; }
+  .hint { color: var(--navy-faint); font-size: .8rem; margin-top: 2px; }
   input[type=range] { width: 100%; accent-color: var(--red); height: 28px; }
   .fixed { display: flex; justify-content: space-between; font-size: .9rem; color: var(--navy-soft); border-top: 1px dashed var(--border); padding-top: 12px; }
-  .btn { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--red); color: #fff; font: 700 1.05rem Poppins, sans-serif; padding: 15px; cursor: pointer; box-shadow: 0 4px 0 var(--red-shadow); }
+
+  /* gate */
+  .teaser { display: flex; gap: 12px; align-items: center; background: var(--surface-alt); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .teaser .lock { font-size: 1.4rem; }
+  .teaser .blur { filter: blur(6px); user-select: none; font: 800 1.4rem "Baloo 2", sans-serif; color: var(--green); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--red); color: #fff; font: 700 1.05rem Poppins, sans-serif; padding: 15px; cursor: pointer; box-shadow: 0 4px 0 var(--red-shadow); text-align: center; text-decoration: none; }
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-shadow); }
   .btn[disabled] { opacity: .6; cursor: wait; }
+  .btn.ghost { background: transparent; color: var(--navy); border: 2px solid var(--border); box-shadow: none; font-size: .95rem; padding: 12px; margin-top: 10px; }
   .in { width: 100%; font: inherit; color: var(--navy); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
   .hp { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .consent { font-size: .78rem; color: var(--navy-faint); margin: 2px 0 14px; }
   .consent a { color: inherit; }
   .err { color: var(--red); font-size: .85rem; margin: -4px 0 10px; }
-  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+  /* results */
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   .stat { background: var(--surface-alt); border-radius: 12px; padding: 14px; }
-  .stat .k { font-size: .78rem; color: var(--navy-soft); text-transform: uppercase; letter-spacing: .04em; }
-  .stat .v { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1.15; }
-  .stat .v.pos { color: var(--green); } .stat .v.neg { color: var(--red); }
+  .stat .k { font-size: .75rem; color: var(--navy-soft); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  .breakeven { background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  :root[data-theme="dark"] .breakeven { background: #262C55; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .breakeven { background: #262C55; } }
+  .breakeven b { color: #FFD27A; font-size: 1.15rem; }
+  .breakeven .small { display: block; font-size: .8rem; color: #C9CCE0; margin-top: 2px; }
+  h3 { font-size: 1.05rem; margin: 18px 0 8px; }
+  .chart-box { position: relative; }
+  .chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart-box .tip { position: absolute; pointer-events: none; background: var(--navy); color: var(--surface); font-size: .78rem; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+  .axis-t { fill: var(--navy-faint); font: 500 11px Poppins, sans-serif; }
+  .lbl-t { fill: var(--navy); font: 700 12px Poppins, sans-serif; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .scen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .scen > div { border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; min-width: 0; }
+  .scen > div.mid { border: 2px solid var(--red); }
+  .scen .t { font-size: .75rem; color: var(--navy-soft); font-weight: 600; }
+  .scen .n { font-size: .75rem; color: var(--navy-faint); }
+  .scen .p { font: 800 1.1rem "Baloo 2", sans-serif; }
+  .scen .m { font-size: .8rem; color: var(--navy-soft); }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
   td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr.total td { font-weight: 700; border-bottom: 0; }
-  .note { font-size: .78rem; color: var(--navy-faint); margin-top: 14px; }
-  .cta { margin-top: 16px; text-align: center; color: var(--navy-soft); font-size: .92rem; }
-  @media (max-width: 420px) { h1 { font-size: 1.7rem; } .stat .v { font-size: 1.35rem; } }
+  details summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--navy-soft); margin-top: 14px; }
+  .next { background: var(--surface-alt); border-radius: 14px; padding: 16px; margin-top: 18px; }
+  .next h3 { margin-top: 0; }
+  .next ol { margin: 0 0 14px; padding-left: 20px; font-size: .92rem; }
+  .next li { margin-bottom: 4px; }
+  .note { font-size: .76rem; color: var(--navy-faint); margin-top: 14px; }
 
-  /* ---------- Sago Loco branding ---------- */
-  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-  .site-header .logo-link { display: flex; }
-  .site-header .logo-link img { height: 44px; width: auto; display: block; }
-  .site-header .head-cta { color: #fff; background: var(--red); text-decoration: none; font-weight: 700; font-size: .85rem; padding: 9px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 var(--red-shadow); }
-  .hero { background: var(--red); color: #fff; overflow: hidden; }
-  .hero-in { max-width: 640px; margin: 0 auto; padding: 24px 16px 0; display: flex; align-items: flex-end; gap: 8px; }
-  .hero-text { flex: 1 1 60%; padding-bottom: 24px; }
-  .hero .tag { display: inline-block; background: var(--orange); color: #161B33; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
-  .hero h1 { color: #fff; }
-  .hero h1 span { color: #FFD27A; }
-  .hero .lead { color: rgba(255,255,255,.9); margin: 0; }
-  .hero-mascot { flex: 0 0 38%; max-width: 230px; width: 38%; height: auto; display: block; }
-  .wrap { padding-top: 22px; }
+  /* inclusions + owners */
+  .incl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .incl li { background: var(--surface-alt); border-radius: 12px; padding: 12px; font-size: .88rem; }
+  .incl li b { display: block; font-size: .95rem; }
+  .kiosk-img { width: 100%; height: auto; border-radius: 12px; display: block; margin-bottom: 12px; aspect-ratio: 4 / 3; object-fit: cover; }
+  .owners { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .owners figure { flex: 0 0 85%; margin: 0; scroll-snap-align: start; }
+  .owners img { width: 100%; height: auto; border-radius: 12px; display: block; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 25%; }
+  .owners figcaption { font-size: .85rem; margin-top: 6px; }
+  .owners figcaption b { display: block; }
+  .mentor { font-size: .85rem; color: var(--navy-soft); margin: 12px 0 0; }
+
+  /* footer */
   .site-footer { background: #161B33; color: #fff; text-align: center; padding: 30px 16px 26px; font-size: .85rem; }
   .site-footer .foot-logo { height: 36px; width: auto; background: #fff; padding: 6px 10px; border-radius: 6px; }
   .foot-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
   .foot-links a { color: #fff; text-decoration: none; }
-  .foot-links a:hover { color: var(--orange); }
   .site-footer p { margin: 0; color: #C9CCE0; }
+
   @media (max-width: 480px) {
     .hero-in { flex-direction: column; align-items: stretch; }
     .hero-text { padding-bottom: 0; }
-    .hero-mascot { width: 200px; max-width: 60%; margin: 10px auto 0; }
+    .hero h1 { font-size: 1.75rem; }
+    .hero-mascot { width: 190px; max-width: 58%; margin: 8px auto 0; }
     .site-header .logo-link img { height: 38px; }
+    .stat .v { font-size: 1.4rem; }
+    .incl { grid-template-columns: 1fr; }
   }
+  @media (min-width: 640px) { .owners figure { flex-basis: 70%; } }
 </style>
 </head>
 <body>
+
 <header class="site-header">
   <a href="/" class="logo-link"><img src="assets/sago-loco-logo.png" width="157" height="48" alt="Sago Loco Pearl Shakes"></a>
-  <a href="/franchise-packages.html" class="head-cta">Franchise packages</a>
+  <a href="https://m.me/sagolocomain" target="_blank" rel="noopener" class="pill-btn">Chat with us</a>
 </header>
 
 <section class="hero">
@@ -107,19 +163,21 @@
     <div class="hero-text">
       <span class="tag">Franchise ROI calculator</span>
       <h1>How fast could your <span>Sago Loco kiosk</span> pay for itself?</h1>
-      <p class="lead">Plug in your own numbers: rent, sales and crew. We'll show your estimated monthly profit and payback period.</p>
+      <p>Use your own rent, sales and crew numbers. In one minute you'll see your monthly profit, your break-even point and your payback period.</p>
     </div>
     <img class="hero-mascot" src="assets/franchise-mascot.png" width="700" height="440" alt="Sago Loco mascot with a pearl shake">
   </div>
 </section>
+<div class="chips"><div class="chips-in">
+  <span>₱350K kiosk package</span><span>No royalty or monthly fees</span><span>Mentored by an AFFI co-founder</span>
+</div></div>
 
 <main class="wrap">
 
-  <section class="card">
-    <h2>Your numbers</h2>
-    <p class="sub">Move the sliders to match your location.</p>
+  <section class="card" aria-labelledby="h-numbers">
+    <h2 id="h-numbers"><span class="step">1</span>Your numbers</h2>
+    <p class="sub">Move the sliders to match the location you have in mind.</p>
     <div class="pkg"><span>Kiosk Package (2×2m kiosk included)</span><b>₱350,000</b></div>
-    <div style="height:16px"></div>
 
     <div class="field">
       <label for="rent">Monthly rent <output id="rentOut"></output></label>
@@ -156,56 +214,110 @@
     <div class="fixed"><span>Ingredients and packaging</span><span>47% of sales</span></div>
   </section>
 
-  <!-- Step 1: contact details (shown until submitted) -->
-  <section class="card" id="gate">
-    <h2>See your results</h2>
-    <p class="sub">Tell us where to reach you and your estimate appears right away.</p>
+  <!-- Step 2: contact details -->
+  <section class="card" id="gate" aria-labelledby="h-gate">
+    <h2 id="h-gate"><span class="step">2</span>Unlock your results</h2>
+    <p class="sub">Your full estimate is ready. Tell us where to reach you and it appears right away.</p>
+    <div class="teaser"><span class="lock" aria-hidden="true">🔒</span>
+      <div><div style="font-size:.8rem;color:var(--navy-soft)">Your estimated monthly profit</div><div class="blur" aria-hidden="true">₱00,000</div></div>
+    </div>
     <form id="leadForm" method="POST" target="leadFrame" novalidate
           action="https://script.google.com/macros/s/AKfycbzy6KfcRZ0zbRBrcQqeYes2mlueE752Zcu8HjS-UFkbl8Akj8bnK-ElhBHjQ6W3cIni/exec">
       <input class="in" type="text" name="fullName" id="fullName" placeholder="Full name" autocomplete="name">
       <input class="in" type="tel" name="mobile" id="mobile" placeholder="Mobile number (e.g. 0917 123 4567)" autocomplete="tel">
       <input class="in" type="email" name="email" placeholder="Email address (optional)" autocomplete="email">
-      <input class="in" type="text" name="location" placeholder="City or area you're considering">
+      <input class="in" type="text" name="location" placeholder="City or mall you're considering">
       <input type="hidden" name="message" id="message">
       <input type="hidden" name="source" value="Sago Loco ROI Calculator">
       <input type="text" name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="ts" id="ts">
       <div class="err" id="err" hidden></div>
-      <p class="consent">By continuing, you agree that Sago Loco may contact you about franchising. See our <a href="https://sagoloco.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+      <p class="consent">By continuing, you agree that Sago Loco may contact you about franchising. See our <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       <button class="btn" type="submit" id="go">Show my results</button>
     </form>
     <iframe name="leadFrame" id="leadFrame" style="display:none" title="form submission target"></iframe>
   </section>
 
-  <!-- Step 2: results (hidden until contact details are sent) -->
-  <section class="card" id="results" hidden aria-live="polite">
-    <h2>Your estimate</h2>
-    <p class="sub">Keep adjusting the sliders above. These numbers update live.</p>
+  <!-- Step 3: results -->
+  <section class="card" id="results" hidden aria-live="polite" aria-labelledby="h-res">
+    <h2 id="h-res"><span class="step">3</span>Your estimate</h2>
+    <p class="sub">Keep moving the sliders. Everything below updates live.</p>
     <div class="big">
       <div class="stat"><div class="k">Monthly profit</div><div class="v" id="rProfit"></div></div>
       <div class="stat"><div class="k">Payback period</div><div class="v" id="rPayback"></div></div>
     </div>
-    <table>
-      <tr><td>Monthly sales</td><td id="rSales"></td></tr>
-      <tr><td>Ingredients and packaging (47%)</td><td id="rCogs"></td></tr>
-      <tr><td>Rent</td><td id="rRent"></td></tr>
-      <tr><td>Crew pay</td><td id="rCrew"></td></tr>
-      <tr><td>Utilities and other costs</td><td id="rOther"></td></tr>
-      <tr class="total"><td>Estimated monthly profit</td><td id="rProfit2"></td></tr>
-      <tr><td>Estimated yearly profit</td><td id="rYear"></td></tr>
-      <tr><td>Yearly return on ₱350,000</td><td id="rRoi"></td></tr>
-    </table>
-    <p class="cta">Our team will reach out to walk you through these numbers for your exact location.</p>
+    <div class="breakeven" id="rBreakeven"></div>
+
+    <h3>When your ₱350,000 comes back</h3>
+    <div class="chart-box" id="chartBox">
+      <svg id="chart" viewBox="0 0 400 230" role="img" aria-labelledby="chartTitle"><title id="chartTitle">Cumulative cash over 24 months</title></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <p class="sub" style="margin-top:6px">Your total cash position each month, starting from the ₱350,000 package price.</p>
+
+    <h3>What if sales are slower or busier?</h3>
+    <div class="scen" id="scen"></div>
+
+    <details>
+      <summary>See the full monthly breakdown</summary>
+      <table>
+        <tr><td>Monthly sales</td><td id="rSales"></td></tr>
+        <tr><td>Ingredients and packaging (47%)</td><td id="rCogs"></td></tr>
+        <tr><td>Rent</td><td id="rRent"></td></tr>
+        <tr><td>Crew pay</td><td id="rCrew"></td></tr>
+        <tr><td>Utilities and other costs</td><td id="rOther"></td></tr>
+        <tr class="total"><td>Estimated monthly profit</td><td id="rProfit2"></td></tr>
+        <tr><td>Estimated yearly profit</td><td id="rYear"></td></tr>
+        <tr><td>Yearly return on ₱350,000</td><td id="rRoi"></td></tr>
+      </table>
+    </details>
+
+    <div class="next">
+      <h3>Your next step: a free product tasting</h3>
+      <ol>
+        <li>Our franchise team calls you to go over these numbers for your exact location.</li>
+        <li>You taste the drinks and ask us anything.</li>
+        <li>You go home and decide. No pressure to commit.</li>
+      </ol>
+      <a class="btn" href="https://m.me/sagolocomain" target="_blank" rel="noopener">Book my free tasting on Messenger</a>
+    </div>
+
     <p class="note"><b>Estimate only.</b> This calculator uses the numbers you entered and is not a promise or guarantee of sales or earnings. Actual results depend on location, foot traffic, pricing, operations and other factors. Payback is based on the ₱350,000 package price and excludes the refundable ₱30,000 commissary bond, taxes, permits and any renovation or fit-out costs.</p>
   </section>
+
+  <!-- Always visible: what's included -->
+  <section class="card" aria-labelledby="h-incl">
+    <h2 id="h-incl">What your ₱350,000 includes</h2>
+    <p class="sub">One package, ready to sell.</p>
+    <img class="kiosk-img" src="assets/franchise-hero-kiosk.jpg" width="380" height="285" alt="Sago Loco kiosk build-out" loading="lazy">
+    <ul class="incl">
+      <li><b>2×2m kiosk</b>Built and branded for you</li>
+      <li><b>Equipment and small wares</b>Blender, sealer, pearl cooker and 28 small wares</li>
+      <li><b>₱10,000 starting stock</b>Ingredients and packaging to open with</li>
+      <li><b>Training</b>1-day owner coaching and 3-day crew training</li>
+      <li><b>Sago Loco name and system</b>Recipes, store setup and daily operations</li>
+      <li><b>2 sets of crew uniforms</b>So your team looks the part on day one</li>
+    </ul>
+  </section>
+
+  <!-- Always visible: owners -->
+  <section class="card" aria-labelledby="h-owners">
+    <h2 id="h-owners">Owners who already went Loco</h2>
+    <p class="sub">Swipe to see a few of our franchisees on signing day.</p>
+    <div class="owners">
+      <figure><img src="assets/franchisee-maccoy.jpg" width="1100" height="481" alt="Maccoy, Sago Loco franchisee in Quezon City" loading="lazy"><figcaption><b>Maccoy</b>Quezon City</figcaption></figure>
+      <figure><img src="assets/franchisee-celso.jpg" width="1100" height="481" alt="Celso, Sago Loco franchisee in San Pablo, Laguna" loading="lazy"><figcaption><b>Celso</b>San Pablo, Laguna</figcaption></figure>
+      <figure><img src="assets/franchisee-luigi.jpg" width="1100" height="481" alt="Luigi, Sago Loco franchisee in San Fernando, Pampanga" loading="lazy"><figcaption><b>Luigi</b>San Fernando, Pampanga</figcaption></figure>
+      <figure><img src="assets/franchisee-jho.jpg" width="1100" height="481" alt="Jho, Sago Loco franchisee in Malolos, Bulacan" loading="lazy"><figcaption><b>Jho</b>Malolos, Bulacan</figcaption></figure>
+    </div>  </section>
+
 </main>
 
 <footer class="site-footer">
   <img class="foot-logo" src="assets/sago-loco-logo.png" width="118" height="36" alt="Sago Loco">
   <div class="foot-links">
     <a href="/">Home</a>
-    <a href="/franchise-packages.html">Franchise</a>
-    <a href="/franchise-faq.html">FAQ</a>
+    <a href="/franchise-faq.html">Franchise FAQ</a>
     <a href="/privacy-policy.html">Privacy Policy</a>
   </div>
   <p>&copy; 2026 Sago Loco Pearl Shakes. All rights reserved.</p>
@@ -213,9 +325,12 @@
 
 <script>
 (function () {
-  var PACKAGE = 350000, COGS = 0.47;
+  var PACKAGE = 350000, COGS = 0.47, MONTHS = 24;
+  // Off sagoloco.com (local preview), never send leads to the real Sheet.
+  var LIVE = /(^|\.)sagoloco\.com$/.test(location.hostname);
   var $ = function (id) { return document.getElementById(id); };
   var peso = function (n) { return (n < 0 ? '−₱' : '₱') + Math.round(Math.abs(n)).toLocaleString('en-PH'); };
+  var short = function (n) { var a = Math.abs(n); var s = a >= 1e6 ? (a / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : Math.round(a / 1000) + 'K'; return (n < 0 ? '−₱' : '₱') + s; };
   var ids = ['rent', 'cups', 'price', 'days', 'crew', 'wage', 'other'];
   var fmt = {
     rent: peso, wage: peso, other: peso,
@@ -225,31 +340,87 @@
     crew: function (v) { return v === 1 ? '1 person' : v + ' people'; }
   };
 
-  function calc() {
-    var v = {};
-    ids.forEach(function (k) { v[k] = Number($(k).value); $(k + 'Out').textContent = fmt[k](v[k]); });
-    var sales = v.cups * v.price * v.days;
-    var cogs = sales * COGS;
-    var crewPay = v.crew * v.wage;
-    var profit = sales - cogs - v.rent - crewPay - v.other;
-    var months = profit > 0 ? PACKAGE / profit : null;
-    return { v: v, sales: sales, cogs: cogs, crewPay: crewPay, profit: profit, months: months };
+  function read() { var v = {}; ids.forEach(function (k) { v[k] = Number($(k).value); }); return v; }
+  function model(v, tx) {
+    var sales = tx * v.price * v.days, cogs = sales * COGS, crewPay = v.crew * v.wage;
+    var fixed = v.rent + crewPay + v.other;
+    var profit = sales - cogs - fixed;
+    var perTx = v.price * (1 - COGS);
+    return { sales: sales, cogs: cogs, crewPay: crewPay, fixed: fixed, profit: profit,
+             months: profit > 0 ? PACKAGE / profit : null,
+             breakeven: perTx > 0 ? Math.ceil(fixed / (perTx * v.days)) : null };
   }
-
   function paybackText(m) {
     if (m === null) return 'Not at these numbers';
     if (m > 60) return '5+ years';
-    var r = Math.ceil(m);
-    return r + (r === 1 ? ' month' : ' months');
+    var r = Math.ceil(m); return r + (r === 1 ? ' month' : ' months');
+  }
+
+  /* ---- payback chart ---- */
+  var W = 400, H = 230, L = 50, R = 10, T = 22, B = 26;
+  function drawChart(profit) {
+    var pts = [];
+    for (var m = 0; m <= MONTHS; m++) pts.push(-PACKAGE + profit * m);
+    var lo = Math.min(0, pts[0], pts[MONTHS]), hi = Math.max(0, pts[0], pts[MONTHS]);
+    var pad = (hi - lo) * 0.08 || 50000; lo -= pad; hi += pad;
+    var x = function (m) { return L + (W - L - R) * m / MONTHS; };
+    var y = function (val) { return T + (H - T - B) * (hi - val) / (hi - lo); };
+    var s = '<title id="chartTitle">Cumulative cash over 24 months</title>';
+    // recessive grid + y labels
+    var step = niceStep((hi - lo) / 4);
+    for (var g = Math.ceil(lo / step) * step; g <= hi; g += step) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)" stroke-width="1"' + (g === 0 ? '' : ' stroke-dasharray="2 4"') + '/>';
+      s += '<text class="axis-t" x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + (g === 0 ? '₱0' : short(g)) + '</text>';
+    }
+    [0, 6, 12, 18, 24].forEach(function (m) {
+      s += '<text class="axis-t" x="' + x(m) + '" y="' + (H - 8) + '" text-anchor="middle">' + (m === 0 ? 'Start' : 'Mo ' + m) + '</text>';
+    });
+    // zero (break-even) line, slightly stronger
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--navy-faint)" stroke-width="1"/>';
+    // line
+    var d = pts.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+    s += '<path d="' + d + '" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    // payback marker + direct label
+    if (profit > 0 && PACKAGE / profit <= MONTHS) {
+      var pm = PACKAGE / profit, px = x(pm), py = y(0);
+      s += '<circle cx="' + px + '" cy="' + py + '" r="6" fill="var(--green)" stroke="var(--surface)" stroke-width="2"/>';
+      var anchor = px > W - 140 ? 'end' : 'start', dx = anchor === 'end' ? -8 : 8;
+      s += '<text class="lbl-t" x="' + (px + dx) + '" y="' + (py + 20) + '" text-anchor="' + anchor + '">Paid back: month ' + Math.ceil(pm) + '</text>';
+    }
+    // hover marker + hit areas
+    s += '<circle id="hov" r="5" fill="var(--red)" stroke="var(--surface)" stroke-width="2" style="display:none"/>';
+    for (var i = 0; i <= MONTHS; i++) {
+      var w = (W - L - R) / MONTHS;
+      s += '<rect data-m="' + i + '" x="' + (x(i) - w / 2) + '" y="' + T + '" width="' + w + '" height="' + (H - T - B) + '" fill="transparent"/>';
+    }
+    var svg = $('chart'); svg.innerHTML = s;
+    var tip = $('tip'), hov = svg.querySelector('#hov');
+    svg.querySelectorAll('rect[data-m]').forEach(function (r) {
+      r.addEventListener('pointerenter', function () {
+        var m = Number(r.getAttribute('data-m')), v = pts[m];
+        hov.setAttribute('cx', x(m)); hov.setAttribute('cy', y(v)); hov.style.display = '';
+        var box = svg.getBoundingClientRect(), k = box.width / W;
+        tip.style.left = (x(m) * k) + 'px'; tip.style.top = (y(v) * k) + 'px';
+        tip.textContent = (m === 0 ? 'Start' : 'Month ' + m) + ': ' + peso(v);
+        tip.style.opacity = 1;
+      });
+    });
+    svg.addEventListener('pointerleave', function () { tip.style.opacity = 0; hov.style.display = 'none'; });
+  }
+  function niceStep(raw) {
+    var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
   }
 
   function render() {
-    var r = calc();
+    var v = read();
+    ids.forEach(function (k) { $(k + 'Out').textContent = fmt[k](v[k]); });
+    var r = model(v, v.cups);
     $('rSales').textContent = peso(r.sales);
     $('rCogs').textContent = '−' + peso(r.cogs);
-    $('rRent').textContent = '−' + peso(r.v.rent);
+    $('rRent').textContent = '−' + peso(v.rent);
     $('rCrew').textContent = '−' + peso(r.crewPay);
-    $('rOther').textContent = '−' + peso(r.v.other);
+    $('rOther').textContent = '−' + peso(v.other);
     $('rProfit').textContent = peso(r.profit);
     $('rProfit2').textContent = peso(r.profit);
     $('rProfit').className = 'v ' + (r.profit > 0 ? 'pos' : 'neg');
@@ -257,20 +428,37 @@
     $('rRoi').textContent = Math.round(r.profit * 12 / PACKAGE * 100) + '%';
     $('rPayback').textContent = paybackText(r.months);
     $('rPayback').className = 'v ' + (r.months !== null && r.months <= 60 ? 'pos' : 'neg');
-    return r;
+
+    if (r.breakeven !== null) {
+      var cushion = v.cups - r.breakeven;
+      $('rBreakeven').innerHTML = 'You cover all your monthly costs at <b>' + r.breakeven + ' transactions a day</b>.' +
+        '<span class="small">' + (cushion > 0
+          ? 'At ' + v.cups + ' a day, every transaction after #' + r.breakeven + ' is profit.'
+          : cushion === 0 ? 'Your estimate puts you right at break-even.'
+          : 'That is ' + (-cushion) + ' more a day than your current estimate.') + '</span>';
+    }
+
+    var sc = [['Slower', 0.8, ''], ['Your estimate', 1, 'mid'], ['Busier', 1.2, '']];
+    $('scen').innerHTML = sc.map(function (s) {
+      var tx = Math.round(v.cups * s[1]), m = model(v, tx);
+      return '<div class="' + s[2] + '"><div class="t">' + s[0] + '</div><div class="n">' + tx + ' a day</div>' +
+        '<div class="p ' + (m.profit > 0 ? 'pos' : 'neg') + '">' + peso(m.profit) + '</div><div class="m">' + paybackText(m.months) + '</div></div>';
+    }).join('');
+
+    if (!$('results').hidden) drawChart(r.profit);
+    return { v: v, r: r };
   }
 
   ids.forEach(function (k) { $(k).addEventListener('input', render); });
-  render();
 
-  // Returning visitors who already gave details go straight to results.
   function unlock() {
     $('gate').hidden = true;
     $('results').hidden = false;
     try { localStorage.setItem('slRoiUnlocked', '1'); } catch (e) {}
+    render();
   }
+  render();
   try { if (localStorage.getItem('slRoiUnlocked') === '1') unlock(); } catch (e) {}
-
   try { $('ts').value = String(Date.now()); } catch (e) {}
 
   var form = $('leadForm'), sent = false, opened = false;
@@ -283,15 +471,16 @@
     if (err) { e.preventDefault(); $('err').textContent = err; $('err').hidden = false; return; }
     $('err').hidden = true;
 
-    var r = calc();
-    $('message').value = 'ROI calculator (Kiosk ₱350K): rent ' + peso(r.v.rent) +
-      ', ' + r.v.cups + ' transactions/day at ₱' + r.v.price.toFixed(2) + ', ' + r.v.days + ' days/mo, ' +
-      r.v.crew + ' crew at ' + peso(r.v.wage) + ', other costs ' + peso(r.v.other) +
-      ' → est. profit ' + peso(r.profit) + '/mo, payback ' + paybackText(r.months) + '.';
+    var o = render(), v = o.v, r = o.r;
+    $('message').value = 'ROI calculator (Kiosk ₱350K): rent ' + peso(v.rent) +
+      ', ' + v.cups + ' transactions/day at ₱' + v.price.toFixed(2) + ', ' + v.days + ' days/mo, ' +
+      v.crew + ' crew at ' + peso(v.wage) + ', other costs ' + peso(v.other) +
+      ' → est. profit ' + peso(r.profit) + '/mo, payback ' + paybackText(r.months) +
+      ', break-even ' + r.breakeven + ' transactions/day.';
+    if (!LIVE) { e.preventDefault(); opened = true; unlock(); return; }
     sent = true;
     $('go').disabled = true;
     $('go').textContent = 'Calculating…';
-    // Show results once the form has gone through, or after 4 seconds at most.
     setTimeout(function () { if (!opened) { opened = true; unlock(); } }, 4000);
   });
   $('leadFrame').addEventListener('load', function () {
