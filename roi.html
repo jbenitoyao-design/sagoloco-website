@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sago Loco Kiosk ROI Calculator</title>
+<meta name="description" content="Estimate the monthly profit and payback period of a Sago Loco Pearl Shakes kiosk franchise using your own rent and sales numbers.">
+<link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png?v=2"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F0EEE6; --surface: #FFFFFF; --surface-alt: #FBF3E4;
+    --navy: #161B33; --navy-soft: #565C82; --navy-faint: #7B80A3;
+    --red: #E31E24; --red-shadow: #A10F13; --orange: #F5901E;
+    --green: #1E8E4E; --border: #E7DFC9;
+    --shadow: 0 1px 2px rgba(22,27,51,0.05), 0 8px 22px rgba(22,27,51,0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0B0D1F; --surface: #161B33; --surface-alt: #1C2145;
+      --navy: #F4EFE2; --navy-soft: #C2C6E6; --navy-faint: #9095BE;
+      --green: #4CC27E; --border: #2B315A;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 30px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0B0D1F; --surface: #161B33; --surface-alt: #1C2145;
+    --navy: #F4EFE2; --navy-soft: #C2C6E6; --navy-faint: #9095BE;
+    --green: #4CC27E; --border: #2B315A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font-family: Poppins, system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 8px; }
+  h1 span { color: var(--red); }
+  .lead { color: var(--navy-soft); margin: 0 0 22px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-family: "Baloo 2", sans-serif; font-size: 1.25rem; margin: 0 0 4px; }
+  .card .sub { color: var(--navy-faint); font-size: .85rem; margin: 0 0 14px; }
+  .pkg { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-alt); border-radius: 12px; padding: 12px 14px; font-weight: 600; }
+  .pkg b { color: var(--red); font-size: 1.15rem; }
+  .field { margin-bottom: 16px; }
+  .field label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  .field label output { color: var(--red); font-weight: 700; white-space: nowrap; }
+  .field .hint { color: var(--navy-faint); font-size: .8rem; margin-top: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--red); height: 28px; }
+  .fixed { display: flex; justify-content: space-between; font-size: .9rem; color: var(--navy-soft); border-top: 1px dashed var(--border); padding-top: 12px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--red); color: #fff; font: 700 1.05rem Poppins, sans-serif; padding: 15px; cursor: pointer; box-shadow: 0 4px 0 var(--red-shadow); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-shadow); }
+  .btn[disabled] { opacity: .6; cursor: wait; }
+  .in { width: 100%; font: inherit; color: var(--navy); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .hp { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .consent { font-size: .78rem; color: var(--navy-faint); margin: 2px 0 14px; }
+  .consent a { color: inherit; }
+  .err { color: var(--red); font-size: .85rem; margin: -4px 0 10px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--surface-alt); border-radius: 12px; padding: 14px; }
+  .stat .k { font-size: .78rem; color: var(--navy-soft); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1.15; }
+  .stat .v.pos { color: var(--green); } .stat .v.neg { color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-bottom: 0; }
+  .note { font-size: .78rem; color: var(--navy-faint); margin-top: 14px; }
+  .cta { margin-top: 16px; text-align: center; color: var(--navy-soft); font-size: .92rem; }
+  @media (max-width: 420px) { h1 { font-size: 1.7rem; } .stat .v { font-size: 1.35rem; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>How fast could your <span>Sago Loco kiosk</span> pay for itself?</h1>
+  <p class="lead">Plug in your own numbers: rent, sales and crew. We'll show your estimated monthly profit and payback period.</p>
+
+  <section class="card">
+    <h2>Your numbers</h2>
+    <p class="sub">Move the sliders to match your location.</p>
+    <div class="pkg"><span>Kiosk Package (2×2m kiosk included)</span><b>₱350,000</b></div>
+    <div style="height:16px"></div>
+
+    <div class="field">
+      <label for="rent">Monthly rent <output id="rentOut"></output></label>
+      <input type="range" id="rent" min="0" max="80000" step="500" value="25000">
+    </div>
+    <div class="field">
+      <label for="cups">Transactions per day <output id="cupsOut"></output></label>
+      <input type="range" id="cups" min="10" max="150" step="1" value="50">
+      <div class="hint">Our average mall stores do 45–55 transactions a day.</div>
+    </div>
+    <div class="field">
+      <label for="price">Average spend per transaction <output id="priceOut"></output></label>
+      <input type="range" id="price" min="80" max="250" step="0.1" value="141.7">
+      <div class="hint">Our store average is ₱141.70 per transaction.</div>
+    </div>
+    <div class="field">
+      <label for="days">Days open per month <output id="daysOut"></output></label>
+      <input type="range" id="days" min="15" max="31" step="1" value="30">
+    </div>
+    <div class="field">
+      <label for="crew">Number of crew <output id="crewOut"></output></label>
+      <input type="range" id="crew" min="0" max="4" step="1" value="1">
+      <div class="hint">Set to 0 if you'll run the kiosk yourself.</div>
+    </div>
+    <div class="field">
+      <label for="wage">Monthly pay per crew <output id="wageOut"></output></label>
+      <input type="range" id="wage" min="10000" max="35000" step="50" value="22650">
+    </div>
+    <div class="field">
+      <label for="other">Utilities and other monthly costs <output id="otherOut"></output></label>
+      <input type="range" id="other" min="0" max="20000" step="500" value="3000">
+      <div class="hint">Electricity, water, mall dues, transport for supplies.</div>
+    </div>
+    <div class="fixed"><span>Ingredients and packaging</span><span>47% of sales</span></div>
+  </section>
+
+  <!-- Step 1: contact details (shown until submitted) -->
+  <section class="card" id="gate">
+    <h2>See your results</h2>
+    <p class="sub">Tell us where to reach you and your estimate appears right away.</p>
+    <form id="leadForm" method="POST" target="leadFrame" novalidate
+          action="https://script.google.com/macros/s/AKfycbzy6KfcRZ0zbRBrcQqeYes2mlueE752Zcu8HjS-UFkbl8Akj8bnK-ElhBHjQ6W3cIni/exec">
+      <input class="in" type="text" name="fullName" id="fullName" placeholder="Full name" autocomplete="name">
+      <input class="in" type="tel" name="mobile" id="mobile" placeholder="Mobile number (e.g. 0917 123 4567)" autocomplete="tel">
+      <input class="in" type="email" name="email" placeholder="Email address (optional)" autocomplete="email">
+      <input class="in" type="text" name="location" placeholder="City or area you're considering">
+      <input type="hidden" name="message" id="message">
+      <input type="hidden" name="source" value="Sago Loco ROI Calculator">
+      <input type="text" name="company" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="ts" id="ts">
+      <div class="err" id="err" hidden></div>
+      <p class="consent">By continuing, you agree that Sago Loco may contact you about franchising. See our <a href="https://sagoloco.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+      <button class="btn" type="submit" id="go">Show my results</button>
+    </form>
+    <iframe name="leadFrame" id="leadFrame" style="display:none" title="form submission target"></iframe>
+  </section>
+
+  <!-- Step 2: results (hidden until contact details are sent) -->
+  <section class="card" id="results" hidden aria-live="polite">
+    <h2>Your estimate</h2>
+    <p class="sub">Keep adjusting the sliders above. These numbers update live.</p>
+    <div class="big">
+      <div class="stat"><div class="k">Monthly profit</div><div class="v" id="rProfit"></div></div>
+      <div class="stat"><div class="k">Payback period</div><div class="v" id="rPayback"></div></div>
+    </div>
+    <table>
+      <tr><td>Monthly sales</td><td id="rSales"></td></tr>
+      <tr><td>Ingredients and packaging (47%)</td><td id="rCogs"></td></tr>
+      <tr><td>Rent</td><td id="rRent"></td></tr>
+      <tr><td>Crew pay</td><td id="rCrew"></td></tr>
+      <tr><td>Utilities and other costs</td><td id="rOther"></td></tr>
+      <tr class="total"><td>Estimated monthly profit</td><td id="rProfit2"></td></tr>
+      <tr><td>Estimated yearly profit</td><td id="rYear"></td></tr>
+      <tr><td>Yearly return on ₱350,000</td><td id="rRoi"></td></tr>
+    </table>
+    <p class="cta">Our team will reach out to walk you through these numbers for your exact location.</p>
+    <p class="note"><b>Estimate only.</b> This calculator uses the numbers you entered and is not a promise or guarantee of sales or earnings. Actual results depend on location, foot traffic, pricing, operations and other factors. Payback is based on the ₱350,000 package price and excludes the refundable ₱30,000 commissary bond, taxes, permits and any renovation or fit-out costs.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var PACKAGE = 350000, COGS = 0.47;
+  var $ = function (id) { return document.getElementById(id); };
+  var peso = function (n) { return (n < 0 ? '−₱' : '₱') + Math.round(Math.abs(n)).toLocaleString('en-PH'); };
+  var ids = ['rent', 'cups', 'price', 'days', 'crew', 'wage', 'other'];
+  var fmt = {
+    rent: peso, wage: peso, other: peso,
+    price: function (v) { return '₱' + v.toFixed(2); },
+    cups: function (v) { return v + ' a day'; },
+    days: function (v) { return v + ' days'; },
+    crew: function (v) { return v === 1 ? '1 person' : v + ' people'; }
+  };
+
+  function calc() {
+    var v = {};
+    ids.forEach(function (k) { v[k] = Number($(k).value); $(k + 'Out').textContent = fmt[k](v[k]); });
+    var sales = v.cups * v.price * v.days;
+    var cogs = sales * COGS;
+    var crewPay = v.crew * v.wage;
+    var profit = sales - cogs - v.rent - crewPay - v.other;
+    var months = profit > 0 ? PACKAGE / profit : null;
+    return { v: v, sales: sales, cogs: cogs, crewPay: crewPay, profit: profit, months: months };
+  }
+
+  function paybackText(m) {
+    if (m === null) return 'Not at these numbers';
+    if (m > 60) return '5+ years';
+    var r = Math.ceil(m);
+    return r + (r === 1 ? ' month' : ' months');
+  }
+
+  function render() {
+    var r = calc();
+    $('rSales').textContent = peso(r.sales);
+    $('rCogs').textContent = '−' + peso(r.cogs);
+    $('rRent').textContent = '−' + peso(r.v.rent);
+    $('rCrew').textContent = '−' + peso(r.crewPay);
+    $('rOther').textContent = '−' + peso(r.v.other);
+    $('rProfit').textContent = peso(r.profit);
+    $('rProfit2').textContent = peso(r.profit);
+    $('rProfit').className = 'v ' + (r.profit > 0 ? 'pos' : 'neg');
+    $('rYear').textContent = peso(r.profit * 12);
+    $('rRoi').textContent = Math.round(r.profit * 12 / PACKAGE * 100) + '%';
+    $('rPayback').textContent = paybackText(r.months);
+    $('rPayback').className = 'v ' + (r.months !== null && r.months <= 60 ? 'pos' : 'neg');
+    return r;
+  }
+
+  ids.forEach(function (k) { $(k).addEventListener('input', render); });
+  render();
+
+  // Returning visitors who already gave details go straight to results.
+  function unlock() {
+    $('gate').hidden = true;
+    $('results').hidden = false;
+    try { localStorage.setItem('slRoiUnlocked', '1'); } catch (e) {}
+  }
+  try { if (localStorage.getItem('slRoiUnlocked') === '1') unlock(); } catch (e) {}
+
+  try { $('ts').value = String(Date.now()); } catch (e) {}
+
+  var form = $('leadForm'), sent = false, opened = false;
+  form.addEventListener('submit', function (e) {
+    var name = $('fullName').value.trim();
+    var mobile = $('mobile').value.replace(/[^0-9]/g, '');
+    var err = '';
+    if (name.length < 2) err = 'Please enter your name.';
+    else if (!/^(09\d{9}|639\d{9})$/.test(mobile)) err = 'Please enter a valid PH mobile number, like 0917 123 4567.';
+    if (err) { e.preventDefault(); $('err').textContent = err; $('err').hidden = false; return; }
+    $('err').hidden = true;
+
+    var r = calc();
+    $('message').value = 'ROI calculator (Kiosk ₱350K): rent ' + peso(r.v.rent) +
+      ', ' + r.v.cups + ' transactions/day at ₱' + r.v.price.toFixed(2) + ', ' + r.v.days + ' days/mo, ' +
+      r.v.crew + ' crew at ' + peso(r.v.wage) + ', other costs ' + peso(r.v.other) +
+      ' → est. profit ' + peso(r.profit) + '/mo, payback ' + paybackText(r.months) + '.';
+    sent = true;
+    $('go').disabled = true;
+    $('go').textContent = 'Calculating…';
+    // Show results once the form has gone through, or after 4 seconds at most.
+    setTimeout(function () { if (!opened) { opened = true; unlock(); } }, 4000);
+  });
+  $('leadFrame').addEventListener('load', function () {
+    if (sent && !opened) { opened = true; unlock(); }
+  });
+})();
+</script>
+<!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d2e65fb8e04947ba89b81d66f9279001"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
