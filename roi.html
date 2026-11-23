@@ -67,12 +67,53 @@
   .note { font-size: .78rem; color: var(--navy-faint); margin-top: 14px; }
   .cta { margin-top: 16px; text-align: center; color: var(--navy-soft); font-size: .92rem; }
   @media (max-width: 420px) { h1 { font-size: 1.7rem; } .stat .v { font-size: 1.35rem; } }
+
+  /* ---------- Sago Loco branding ---------- */
+  .site-header { position: sticky; top: 0; z-index: 50; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .site-header .logo-link { display: flex; }
+  .site-header .logo-link img { height: 44px; width: auto; display: block; }
+  .site-header .head-cta { color: #fff; background: var(--red); text-decoration: none; font-weight: 700; font-size: .85rem; padding: 9px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 0 var(--red-shadow); }
+  .hero { background: var(--red); color: #fff; overflow: hidden; }
+  .hero-in { max-width: 640px; margin: 0 auto; padding: 24px 16px 0; display: flex; align-items: flex-end; gap: 8px; }
+  .hero-text { flex: 1 1 60%; padding-bottom: 24px; }
+  .hero .tag { display: inline-block; background: var(--orange); color: #161B33; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .hero h1 { color: #fff; }
+  .hero h1 span { color: #FFD27A; }
+  .hero .lead { color: rgba(255,255,255,.9); margin: 0; }
+  .hero-mascot { flex: 0 0 38%; max-width: 230px; width: 38%; height: auto; display: block; }
+  .wrap { padding-top: 22px; }
+  .site-footer { background: #161B33; color: #fff; text-align: center; padding: 30px 16px 26px; font-size: .85rem; }
+  .site-footer .foot-logo { height: 36px; width: auto; background: #fff; padding: 6px 10px; border-radius: 6px; }
+  .foot-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+  .foot-links a { color: #fff; text-decoration: none; }
+  .foot-links a:hover { color: var(--orange); }
+  .site-footer p { margin: 0; color: #C9CCE0; }
+  @media (max-width: 480px) {
+    .hero-in { flex-direction: column; align-items: stretch; }
+    .hero-text { padding-bottom: 0; }
+    .hero-mascot { width: 200px; max-width: 60%; margin: 10px auto 0; }
+    .site-header .logo-link img { height: 38px; }
+  }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <a href="/" class="logo-link"><img src="assets/sago-loco-logo.png" width="157" height="48" alt="Sago Loco Pearl Shakes"></a>
+  <a href="/franchise-packages.html" class="head-cta">Franchise packages</a>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="hero-text">
+      <span class="tag">Franchise ROI calculator</span>
+      <h1>How fast could your <span>Sago Loco kiosk</span> pay for itself?</h1>
+      <p class="lead">Plug in your own numbers: rent, sales and crew. We'll show your estimated monthly profit and payback period.</p>
+    </div>
+    <img class="hero-mascot" src="assets/franchise-mascot.png" width="700" height="440" alt="Sago Loco mascot with a pearl shake">
+  </div>
+</section>
+
 <main class="wrap">
-  <h1>How fast could your <span>Sago Loco kiosk</span> pay for itself?</h1>
-  <p class="lead">Plug in your own numbers: rent, sales and crew. We'll show your estimated monthly profit and payback period.</p>
 
   <section class="card">
     <h2>Your numbers</h2>
@@ -158,6 +199,17 @@
     <p class="note"><b>Estimate only.</b> This calculator uses the numbers you entered and is not a promise or guarantee of sales or earnings. Actual results depend on location, foot traffic, pricing, operations and other factors. Payback is based on the ₱350,000 package price and excludes the refundable ₱30,000 commissary bond, taxes, permits and any renovation or fit-out costs.</p>
   </section>
 </main>
+
+<footer class="site-footer">
+  <img class="foot-logo" src="assets/sago-loco-logo.png" width="118" height="36" alt="Sago Loco">
+  <div class="foot-links">
+    <a href="/">Home</a>
+    <a href="/franchise-packages.html">Franchise</a>
+    <a href="/franchise-faq.html">FAQ</a>
+    <a href="/privacy-policy.html">Privacy Policy</a>
+  </div>
+  <p>&copy; 2026 Sago Loco Pearl Shakes. All rights reserved.</p>
+</footer>
 
 <script>
 (function () {
