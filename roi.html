@@ -124,6 +124,8 @@
   .incl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .incl li { background: var(--surface-alt); border-radius: 12px; padding: 12px; font-size: .88rem; }
   .incl li b { display: block; font-size: .95rem; }
+  .incl li.hl { background: #161B33; color: #fff; grid-column: 1 / -1; }
+  .incl li.hl b { color: var(--orange); font-size: 1.05rem; }
   .kiosk-img { width: 100%; height: auto; border-radius: 12px; display: block; margin-bottom: 12px; aspect-ratio: 4 / 3; object-fit: cover; }
   .owners { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .owners figure { flex: 0 0 85%; margin: 0; scroll-snap-align: start; }
@@ -293,6 +295,7 @@
     <p class="sub">One package, ready to sell.</p>
     <img class="kiosk-img" src="assets/franchise-hero-kiosk.jpg" width="380" height="285" alt="Sago Loco kiosk build-out" loading="lazy">
     <ul class="incl">
+      <li class="hl"><b>FREE Sago Loco POS</b>Point-of-sale system with sales, inventory and crew time clock, a ₱90,000 value over 5 years</li>
       <li><b>2×2m kiosk</b>Built and branded for you</li>
       <li><b>Equipment and small wares</b>Blender, sealer, pearl cooker and 28 small wares</li>
       <li><b>₱10,000 starting stock</b>Ingredients and packaging to open with</li>
