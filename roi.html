@@ -169,7 +169,7 @@
   </div>
 </section>
 <div class="chips"><div class="chips-in">
-  <span>₱350K kiosk package</span><span>No royalty or monthly fees</span><span>Mentored by an AFFI co-founder</span>
+  <span>₱550K kiosk package</span><span>Flat ₱5K monthly support, no % of sales</span><span>Mentored by an AFFI co-founder</span>
 </div></div>
 
 <main class="wrap">
@@ -177,7 +177,7 @@
   <section class="card" aria-labelledby="h-numbers">
     <h2 id="h-numbers"><span class="step">1</span>Your numbers</h2>
     <p class="sub">Move the sliders to match the location you have in mind.</p>
-    <div class="pkg"><span>Kiosk Package (2×2m kiosk included)</span><b>₱350,000</b></div>
+    <div class="pkg"><span>Kiosk Package (2×2m kiosk included)</span><b>₱550,000</b></div>
 
     <div class="field">
       <label for="rent">Monthly rent <output id="rentOut"></output></label>
@@ -212,6 +212,7 @@
       <div class="hint">Electricity, water, mall dues, transport for supplies.</div>
     </div>
     <div class="fixed"><span>Ingredients and packaging</span><span>47% of sales</span></div>
+    <div class="fixed" style="border-top:0;padding-top:6px"><span>Systems and support fee</span><span>₱5,000 a month</span></div>
   </section>
 
   <!-- Step 2: contact details -->
@@ -248,12 +249,12 @@
     </div>
     <div class="breakeven" id="rBreakeven"></div>
 
-    <h3>When your ₱350,000 comes back</h3>
+    <h3>When your ₱550,000 comes back</h3>
     <div class="chart-box" id="chartBox">
       <svg id="chart" viewBox="0 0 400 230" role="img" aria-labelledby="chartTitle"><title id="chartTitle">Cumulative cash over 24 months</title></svg>
       <div class="tip" id="tip"></div>
     </div>
-    <p class="sub" style="margin-top:6px">Your total cash position each month, starting from the ₱350,000 package price.</p>
+    <p class="sub" style="margin-top:6px">Your total cash position each month, starting from the ₱550,000 package price.</p>
 
     <h3>What if sales are slower or busier?</h3>
     <div class="scen" id="scen"></div>
@@ -266,9 +267,10 @@
         <tr><td>Rent</td><td id="rRent"></td></tr>
         <tr><td>Crew pay</td><td id="rCrew"></td></tr>
         <tr><td>Utilities and other costs</td><td id="rOther"></td></tr>
+        <tr><td>Systems and support fee</td><td id="rFee"></td></tr>
         <tr class="total"><td>Estimated monthly profit</td><td id="rProfit2"></td></tr>
         <tr><td>Estimated yearly profit</td><td id="rYear"></td></tr>
-        <tr><td>Yearly return on ₱350,000</td><td id="rRoi"></td></tr>
+        <tr><td>Yearly return on ₱550,000</td><td id="rRoi"></td></tr>
       </table>
     </details>
 
@@ -282,12 +284,12 @@
       <a class="btn" href="https://m.me/sagolocomain" target="_blank" rel="noopener">Book my free tasting on Messenger</a>
     </div>
 
-    <p class="note"><b>Estimate only.</b> This calculator uses the numbers you entered and is not a promise or guarantee of sales or earnings. Actual results depend on location, foot traffic, pricing, operations and other factors. Payback is based on the ₱350,000 package price and excludes the refundable ₱30,000 commissary bond, taxes, permits and any renovation or fit-out costs.</p>
+    <p class="note"><b>Estimate only.</b> This calculator uses the numbers you entered and is not a promise or guarantee of sales or earnings. Actual results depend on location, foot traffic, pricing, operations and other factors. Payback is based on the ₱550,000 package price and includes the ₱5,000 monthly systems and support fee. It excludes the refundable ₱30,000 commissary bond, one-time setup fees, taxes, permits and any renovation or fit-out costs.</p>
   </section>
 
   <!-- Always visible: what's included -->
   <section class="card" aria-labelledby="h-incl">
-    <h2 id="h-incl">What your ₱350,000 includes</h2>
+    <h2 id="h-incl">What your ₱550,000 includes</h2>
     <p class="sub">One package, ready to sell.</p>
     <img class="kiosk-img" src="assets/franchise-hero-kiosk.jpg" width="380" height="285" alt="Sago Loco kiosk build-out" loading="lazy">
     <ul class="incl">
@@ -325,7 +327,7 @@
 
 <script>
 (function () {
-  var PACKAGE = 350000, COGS = 0.47, MONTHS = 24;
+  var PACKAGE = 550000, COGS = 0.47, MONTHS = 24, FEE = 5000;
   // Off sagoloco.com (local preview), never send leads to the real Sheet.
   var LIVE = /(^|\.)sagoloco\.com$/.test(location.hostname);
   var $ = function (id) { return document.getElementById(id); };
@@ -343,7 +345,7 @@
   function read() { var v = {}; ids.forEach(function (k) { v[k] = Number($(k).value); }); return v; }
   function model(v, tx) {
     var sales = tx * v.price * v.days, cogs = sales * COGS, crewPay = v.crew * v.wage;
-    var fixed = v.rent + crewPay + v.other;
+    var fixed = v.rent + crewPay + v.other + FEE;
     var profit = sales - cogs - fixed;
     var perTx = v.price * (1 - COGS);
     return { sales: sales, cogs: cogs, crewPay: crewPay, fixed: fixed, profit: profit,
@@ -421,6 +423,7 @@
     $('rRent').textContent = '−' + peso(v.rent);
     $('rCrew').textContent = '−' + peso(r.crewPay);
     $('rOther').textContent = '−' + peso(v.other);
+    $('rFee').textContent = '−' + peso(FEE);
     $('rProfit').textContent = peso(r.profit);
     $('rProfit2').textContent = peso(r.profit);
     $('rProfit').className = 'v ' + (r.profit > 0 ? 'pos' : 'neg');
@@ -472,7 +475,7 @@
     $('err').hidden = true;
 
     var o = render(), v = o.v, r = o.r;
-    $('message').value = 'ROI calculator (Kiosk ₱350K): rent ' + peso(v.rent) +
+    $('message').value = 'ROI calculator (Kiosk ₱550K + ₱5K/mo fee): rent ' + peso(v.rent) +
       ', ' + v.cups + ' transactions/day at ₱' + v.price.toFixed(2) + ', ' + v.days + ' days/mo, ' +
       v.crew + ' crew at ' + peso(v.wage) + ', other costs ' + peso(v.other) +
       ' → est. profit ' + peso(r.profit) + '/mo, payback ' + paybackText(r.months) +
